@@ -2,4 +2,3 @@ ccxt
 python-dotenv
 flask
 gunicorn
-python-binance
