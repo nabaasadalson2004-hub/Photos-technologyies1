@@ -7,18 +7,18 @@ import ccxt
 import time
 import os
 import math
-
-# --- 1. CONNECT TO BINANCE FUTURES ---
-API_KEY = os.getenv("BINANCE_API_KEY", "YOUR_TESTNET_KEY")
-API_SECRET = os.getenv("BINANCE_API_SECRET", "YOUR_TESTNET_SECRET")
-
+client = Client(API_KEY, API_SECRET, testnet=False)
+client.FUTURES_URL = 'https://demo-fapi.binance.com'
 exchange = ccxt.binance({
     'apiKey': API_KEY,
     'secret': API_SECRET,
     'options': {'defaultType': 'future'},
 })
-exchange.set_sandbox_mode(True)  # True = Testnet, False = Real
 
+# DEMO MODE - New Binance Demo for bots
+exchange.set_sandbox_mode(False)
+exchange.urls['api']['public'] = 'https://demo-fapi.binance.com/fapi/v1'
+exchange.urls['api']['private'] = 'https://demo-fapi.binance.com/fapi/v1'
 # --- 2. YOUR STRATEGY RULES ---
 PAIRS = ['BTC/USDT', 'ETH/USDT', 'SOL/USDT', 'BNB/USDT']
 CAPITAL_PERCENT = 0.15  # 15% per signal
