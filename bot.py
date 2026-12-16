@@ -36,26 +36,11 @@ AUTO_TRANSFER_LIMIT = 100  # If > 100 USDT, move excess to Spot
 BOT_NAME = "Photos-Technologies"
 
 # --- 3. SIGNALS ---
-def get_signals():
-    return [
-        {'pair': 'BTC/USDT', 'entry': 97000, 'tp': 94090, 'sl': 99910, 'age_min': 20, 'signal_pct': 2.5, 'direction': 'short'},
-        {'pair': 'ETH/USDT', 'entry': 3400, 'tp': 3298, 'sl': 3502, 'age_min': 10, 'signal_pct': 1.8, 'direction': 'short'},
-    ]
-
-def is_signal_valid(signal):
-    # Signal < 1 Hour
-    if signal['age_min'] > MAX_SIGNAL_AGE:
-        print(f"❌ Too old: {signal['pair']} {signal['age_min']}min")
-        return False
-    # Signal < 3%
-    if signal['signal_pct'] > MAX_SIGNAL_PERCENT:
-        print(f"❌ Over 3%: {signal['pair']} {signal['signal_pct']}%")
-        return False
-    # SHORT ONLY
-    if signal['direction'] != 'short':
-        print(f"❌ Not SHORT, skip: {signal['pair']}")
-        return False
-    return True
+# — 3. AUTO SIGNAL - 6 SIGNALS - <3% - <2HRS - AUTO TP/SL/LEV —
+COINS = ['BTC/USDT', 'ETH/USDT', 'SOL/USDT', 'BNB/USDT', 'XRP/USDT', 'DOGE/USDT']
+MAX_TRADES_PER_DAY = 6
+trades_today = 0
+last_trade_time = {}
 
 def get_futures_balance():
     try:
