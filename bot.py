@@ -146,26 +146,15 @@ def auto_transfer_to_spot():
         except Exception as e:
             print(f"Transfer failed: {e}")
 
-def main_loop():
-    print(f"🤖 {BOT_NAME} Started - SHORT ONLY - 24/7 - Smart DCA 15% - AUTO Leverage MAX 10x")
+            def main_loop():
+    print(f"🤖 {BOT_NAME} Started - SHORT ONLY - 24/7 - Smart!")
     while True:
         try:
-            signals = get_signals()
-            for sig in signals:
-                if is_signal_valid(sig):
-                    positions = exchange.fetch_positions([sig['pair']])
-                    has_open = any(float(p.get('contracts', 0)) > 0 for p in positions)
-                    if has_open:
-                        print(f"⏳ Already in {sig['pair']}, waiting for TP/SL...")
-                        continue
-                    open_short_with_tp_sl(sig)
-                    # After TP/SL hit, Binance closes it, next loop picks new signal
-            auto_transfer_to_spot()
-            print("Sleeping 60s... Bot working 24/7")
-            time.sleep(60)
+            scan_all()
         except Exception as e:
-            print(f"Loop error: {e}")
-            time.sleep(60)
+            print(f"Error: {e}", flush=True)
+        print("Sleeping 60s... Bot working 24/7", flush=True)
+        time.sleep(60)
 
 if __name__ == "__main__":
     main_loop()
