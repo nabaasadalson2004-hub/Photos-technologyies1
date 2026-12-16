@@ -7,6 +7,11 @@ import ccxt
 import time
 import os
 import math
+from binance.client import Client
+
+API_KEY = os.getenv('API_KEY', '')
+API_SECRET = os.getenv('API_SECRET', '')
+
 client = Client(API_KEY, API_SECRET, testnet=False)
 client.FUTURES_URL = 'https://demo-fapi.binance.com'
 exchange = ccxt.binance({
