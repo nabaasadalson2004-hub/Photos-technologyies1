@@ -1,84 +1,63 @@
-# app.py - Photos-Technologies - HOME PAGE
-# Run: python app.py
-# Open: http://localhost:5000
-
-from flask import Flask, redirect, render_template_string
-import os
-
-app = Flask(__name__)
-
-HTML = """
-<!DOCTYPE html>
-<html>
-<head>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Photos-Technologies</title>
-<style>
-body { font-family: sans-serif; text-align:center; background:#0d1117; color:white; padding:20px; padding-bottom:110px; margin:0; }
-.card { background:#161b22; border-radius:16px; padding:20px; margin:15px auto; max-width:420px; }
-.balance-card { background:linear-gradient(135deg,#1f6feb,#0d1117); border:1px solid #30363d; }
-h1 { font-size:24px; margin:5px 0; }
-h2 { font-size:32px; margin:5px 0; color:#25D366; }
-p { opacity:.8; font-size:14px; line-height:1.6; }
-.green { color:#25D366; font-weight:800; }
-.red { color:#ff5c5c; font-weight:800; }
-.small { font-size:12px; opacity:.6; }
-.live { background:#25D366; color:#000; padding:4px 10px; border-radius:20px; font-size:12px; font-weight:800; }
-.bottom-nav { position:fixed; bottom:0; left:0; right:0; background:#161b22; padding:12px; display:flex; gap:10px; justify-content:center; border-top:1px solid #30363d; }
-.bottom-nav a { flex:1; max-width:140px; text-decoration:none; }
-.bottom-nav button { width:100%; padding:14px 5px; border:none; border-radius:12px; font-size:15px; font-weight:800; cursor:pointer; }
-.withdraw { background:#FFAA00; color:#000; }
-.deposit { background:#25D366; color:#000; }
-.balance { background:#1f6feb; color:#fff; }
-.badge { background:#21262d; padding:6px 10px; border-radius:20px; font-size:12px; margin:3px; display:inline-block; }
-</style>
-</head>
-<body>
-  <div class="card">
-    <h1>🤖 Photos-Technologies</h1>
-    <span class="live">● LIVE 24/7</span>
-    <p>SHORT ONLY | Smart DCA | AUTO Leverage MAX 10x<br>15% per signal | Signal &lt; 1 Hour | Signal &lt; 3%<br>Futures | No Manual Leverage</p>
-    <p>✅ Bot is running 24/7<br>✅ NEVER trades without TP/SL<br>✅ Auto Transfer above 100 USDT to Spot<br>✅ Leverage Auto-Fills from Open Smart DCA</p>
-  </div>
-
-  <div class="card balance-card">
-    <p class="small">Futures Balance</p>
-    <h2>87.50 USDT</h2>
-    <p>Profit Today: <span class="green">+3.20 USDT</span><br>
-    Open Trades: <span class="red">1 - BTC/USDT SHORT</span><br>
-    Leverage: <b>Auto-Filled 3x</b> | DCA: 50% + 30% + 20%</p>
-    <span class="badge">BTC/USDT</span>
-    <span class="badge">ETH/USDT</span>
-    <span class="badge">SOL/USDT</span>
-    <span class="badge">BNB/USDT</span>
-  </div>
-
-  <p class="small">Photos-Technologies v2.0 - AUTO Leverage MAX 10x - Testnet Mode</p>
-
-  <div class="bottom-nav">
-    <a href="/withdraw"><button class="withdraw">💸 Withdraw</button></a>
-    <a href="/deposit"><button class="deposit">💰 Deposit</button></a>
-    <a href="/balance"><button class="balance">📊 Balance</button></a>
-  </div>
-</body>
-</html>
-"""
-
 @app.route('/')
 def home():
-    return render_template_string(HTML)
+    bal = get_futures_balance()
+    return f"""
+    <html>
+    <head><title>Photos-Technologies</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body {{ background: #0b0e11; color: white; font-family: Arial; text-align: center; padding: 15px; }}
+        .card {{ background: #1e2329; padding: 20px; border-radius: 15px; margin: 10px 0; }}
+        .bal {{ font-size: 32px; color: #f0b90b; font-weight: bold; }}
+        .motto {{ font-size: 22px; color: #2ebd85; font-weight: bold; letter-spacing: 2px; }}
+        .btn {{ display: block; background: #f0b90b; color: black; padding: 15px; margin: 10px 0; border-radius: 10px; text-decoration: none; font-weight: bold; font-size: 18px; }}
+        .btn2 {{ background: #2ebd85; }}
+    </style>
+    </head>
+    <body>
+        <h1>🤖 Photos-Technologies</h1>
+        <p class="motto">"PATIENT PAYS"</p>
 
-@app.route('/withdraw')
-def withdraw():
-    return redirect('https://www.binance.com/en/my/wallet/account/main/withdrawal')
+        <div class="card">
+            <p>💰 DEMO BALANCE</p>
+            <p class="bal">{bal:.2f} USDT</p>
+            <p>📊 Trades Today: {trades_today} / 6</p>
+            <p>🪙 BTC, ETH, SOL, BNB, XRP, DOGE</p>
+            <p>🎯 SHORT ONLY | TP <3% | 2hrs Cooldown</p>
+            <p>✅ LIVE - Scanning Every 60s</p>
+        </div>
 
-@app.route('/deposit')
-def deposit():
-    return redirect('https://www.binance.com/en/my/wallet/account/main/deposit')
+        <a class="btn" href="https://www.binance.com/en/futures/testnet" target="_blank">💰 DEPOSIT / TOP UP DEMO</a>
+        <a class="btn btn2" href="/">🔄 REFRESH BALANCE</a>
 
-@app.route('/balance')
-def balance():
-    return redirect('https://www.binance.com/en/my/wallet/account/main')
+        <div class="card">
+            <h3>📈 LIVE CHART - BTC/USDT</h3>
+            <!-- TradingView Widget -->
+            <div class="tradingview-widget-container">
+              <div id="tradingview_btc"></div>
+              <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+              <script type="text/javascript">
+              new TradingView.widget({{
+                "width": "100%",
+                "height": 400,
+                "symbol": "BINANCE:BTCUSDT",
+                "interval": "15",
+                "timezone": "Africa/Kampala",
+                "theme": "dark",
+                "style": "1",
+                "locale": "en",
+                "toolbar_bg": "#f1f3f6",
+                "enable_publishing": false,
+                "hide_top_toolbar": false,
+                "save_image": false,
+                "container_id": "tradingview_btc"
+              }});
+              </script>
+            </div>
+        </div>
 
-if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000)
+        <p>Last Trades: {last_trade_time}</p>
+        <p style="color:#888;">Photos-Technologies | Patient Pays</p>
+    </body>
+    </html>
+    """
