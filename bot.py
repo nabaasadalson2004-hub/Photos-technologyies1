@@ -16,7 +16,7 @@ exchange = ccxt.binance({
 exchange.urls['api']['public'] = 'https://demo-fapi.binance.com/fapi/v1'
 exchange.urls['api']['private'] = 'https://demo-fapi.binance.com/fapi/v1'
 
-COINS = ['BTC/USDT:USDT','ETH/USDT:USDT','SOL/USDT:USDT','BNB/USDT:USDT','XRP/USDT:USDT','DOGE/USDT:USDT','TRX/USDT:USDT','ADA/USDT:USDT']
+COINS = ['BTC/USDT:USDT','BNB/USDT:USDT','DOGE/USDT:USDT']
 CAPITAL_PERCENT = 0.15
 MAX_LEVERAGE = 10
 DEFAULT_LEVERAGE = 5
